@@ -1,0 +1,14 @@
+.git
+.venv
+work
+outputs
+node_modules
+apps/web/node_modules
+apps/web/dist
+apps/vscode-extension/node_modules
+*.db
+.env
+__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache

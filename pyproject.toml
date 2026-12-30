@@ -1,0 +1,95 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "secureflow-devsecops"
+version = "0.1.0"
+description = "Secure, extensible DevSecOps finding-governance foundation"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = { text = "Apache-2.0" }
+authors = [{ name = "SecureFlow contributors" }]
+dependencies = [
+  "alembic>=1.14,<2",
+  "cryptography>=43,<47",
+  "fastapi>=0.115,<1",
+  "httpx>=0.27,<1",
+  "pydantic>=2.9,<3",
+  "pydantic-settings>=2.6,<3",
+  "PyJWT[crypto]>=2.10,<3",
+  "SQLAlchemy>=2.0.36,<3",
+  "uvicorn[standard]>=0.32,<1",
+]
+
+[project.optional-dependencies]
+postgres = ["psycopg[binary]>=3.2,<4"]
+dev = [
+  "bandit[toml]>=1.8,<2",
+  "cyclonedx-bom>=5,<6",
+  "mypy>=1.13,<2",
+  "pip-audit>=2.8,<3",
+  "pytest>=8.3,<9",
+  "pytest-cov>=6,<7",
+  "ruff>=0.8,<1",
+]
+
+[project.scripts]
+secureflow-api = "devsecops_api.app:run"
+secureflow-worker = "devsecops_worker.worker:run"
+
+[tool.setuptools.packages.find]
+where = [
+  "apps/api/src",
+  "packages/domain/src",
+  "packages/schemas/src",
+  "packages/connectors/src",
+  "packages/security/src",
+  "packages/observability/src",
+  "packages/policy-engine/src",
+  "packages/risk-engine/src",
+  "packages/graph/src",
+  "packages/agent-sdk/src",
+  "services/worker/src",
+  "services/connector-runtime/src",
+]
+include = ["devsecops_*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"*" = ["py.typed"]
+
+[tool.pytest.ini_options]
+addopts = "-ra"
+testpaths = ["tests"]
+markers = [
+  "integration: requires a PostgreSQL service",
+  "security: verifies a security boundary",
+  "contract: verifies an adapter contract",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["apps/api/src", "packages", "services", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "S"]
+ignore = ["S101"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.params.Depends"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unused_ignores = true
+exclude = ["alembic"]
+plugins = []
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]
+skips = ["B101"]
