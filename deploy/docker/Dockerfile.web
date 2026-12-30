@@ -1,0 +1,15 @@
+FROM node:22-bookworm-slim AS build
+WORKDIR /src
+COPY apps/web/package.json ./
+# Phase 1 has no committed lockfile because this workspace cannot reach npm.
+# Replace with a committed lockfile and --frozen-lockfile before production use.
+RUN corepack enable && pnpm install --no-frozen-lockfile
+COPY apps/web ./
+ARG VITE_ENABLE_LOCAL_TOKEN_EXCHANGE=false
+ENV VITE_ENABLE_LOCAL_TOKEN_EXCHANGE=${VITE_ENABLE_LOCAL_TOKEN_EXCHANGE}
+RUN pnpm build
+
+FROM nginxinc/nginx-unprivileged:1.27-alpine
+COPY --from=build /src/dist /usr/share/nginx/html
+COPY deploy/docker/nginx.web.conf /etc/nginx/conf.d/default.conf
+EXPOSE 8080

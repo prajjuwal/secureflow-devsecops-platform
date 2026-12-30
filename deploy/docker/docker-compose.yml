@@ -1,0 +1,118 @@
+name: secureflow
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    command: ["postgres", "-c", "ssl=off"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [data]
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?set REDIS_PASSWORD in .env}"]
+    healthcheck:
+      test: ["CMD-SHELL", 'redis-cli --no-auth-warning -a "$${REDIS_PASSWORD}" ping']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [data]
+
+  migrate:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.api
+    command: ["alembic", "-c", "apps/api/alembic.ini", "upgrade", "head"]
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [data]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  api:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.api
+    environment:
+      ENVIRONMENT: development
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      AUTO_CREATE_SCHEMA: "false"
+      LOCAL_AUTH_SECRET: ${LOCAL_AUTH_SECRET:?set LOCAL_AUTH_SECRET in .env}
+      CORS_ALLOWED_ORIGINS: '["http://localhost:5173"]'
+      EVIDENCE_STORE_MODE: local_encrypted
+      EVIDENCE_LOCAL_ROOT: /var/lib/secureflow/evidence
+      EVIDENCE_ENCRYPTION_KEY: ${EVIDENCE_ENCRYPTION_KEY:?set a local-only Fernet key in .env}
+      EVIDENCE_ENCRYPTION_KEY_VERSION: ${EVIDENCE_ENCRYPTION_KEY_VERSION:-local-v1}
+      BROWSER_SESSION_ENABLED: ${BROWSER_SESSION_ENABLED:-false}
+      LOCAL_BROWSER_TOKEN_EXCHANGE_ENABLED: ${LOCAL_BROWSER_TOKEN_EXCHANGE_ENABLED:-false}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [app, data]
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      - secureflow-evidence:/var/lib/secureflow/evidence
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.worker
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      EVIDENCE_STORE_MODE: local_encrypted
+      EVIDENCE_LOCAL_ROOT: /var/lib/secureflow/evidence
+      EVIDENCE_ENCRYPTION_KEY: ${EVIDENCE_ENCRYPTION_KEY:?set a local-only Fernet key in .env}
+      EVIDENCE_ENCRYPTION_KEY_VERSION: ${EVIDENCE_ENCRYPTION_KEY_VERSION:-local-v1}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    networks: [data]
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      - secureflow-evidence:/var/lib/secureflow/evidence
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile.web
+      args:
+        VITE_ENABLE_LOCAL_TOKEN_EXCHANGE: ${VITE_ENABLE_LOCAL_TOKEN_EXCHANGE:-false}
+    depends_on:
+      api:
+        condition: service_started
+    ports: ["127.0.0.1:5173:8080"]
+    networks: [app]
+    read_only: true
+    tmpfs: [/tmp, /var/cache/nginx, /var/run]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+networks:
+  app: {}
+  data:
+    internal: true
+
+volumes:
+  postgres-data: {}
+  secureflow-evidence: {}
