@@ -1,0 +1,22 @@
+{
+  "version": "risk.v1",
+  "description": "Baseline deterministic risk weights. Tenant policy must version any override.",
+  "weights": {
+    "severity": 0.20,
+    "cvss": 0.10,
+    "scanner_confidence": 0.06,
+    "exploitability": 0.12,
+    "reachability": 0.09,
+    "runtime_presence": 0.08,
+    "internet_exposure": 0.10,
+    "exploit_maturity": 0.06,
+    "asset_criticality": 0.05,
+    "data_sensitivity": 0.02,
+    "blast_radius": 0.02,
+    "attack_path_completeness": 0.04,
+    "multi_tool_corroboration": 0.03,
+    "finding_age_sla": 0.03,
+    "control_effectiveness_reduction": 0.07,
+    "fix_availability_reduction": 0.03
+  }
+}

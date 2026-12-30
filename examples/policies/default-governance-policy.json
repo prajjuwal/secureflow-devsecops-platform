@@ -1,0 +1,54 @@
+{
+  "schema_version": "policy.v1",
+  "key": "default-governance",
+  "version": "2026.12.1",
+  "name": "Default governed remediation policy",
+  "description": "Synthetic baseline policy for local demonstrations. Review and adapt before any deployment.",
+  "enabled": true,
+  "rules": [
+    {
+      "rule_id": "deny-unapproved-production-patch",
+      "action": "patch.apply",
+      "effect": "deny",
+      "reason": "The platform never applies patches autonomously.",
+      "conditions": {
+        "production_exposed": true
+      }
+    },
+    {
+      "rule_id": "require-review-high-risk-proposal",
+      "action": "patch.proposal.approve",
+      "effect": "require_approval",
+      "reason": "High-risk proposals require a separate approved reviewer.",
+      "conditions": {
+        "minimum_risk_score": 70
+      }
+    },
+    {
+      "rule_id": "block-restricted-llm-context",
+      "action": "llm.invoke",
+      "effect": "deny",
+      "reason": "Restricted data must not be sent to an LLM provider by this baseline policy.",
+      "conditions": {
+        "required_tags": ["restricted"]
+      }
+    }
+  ],
+  "sla_rules": [
+    {
+      "rule_id": "critical-24h",
+      "severity_at_least": "critical",
+      "target_hours": 24
+    },
+    {
+      "rule_id": "high-72h",
+      "severity_at_least": "high",
+      "target_hours": 72
+    },
+    {
+      "rule_id": "medium-30d",
+      "severity_at_least": "medium",
+      "target_hours": 720
+    }
+  ]
+}
