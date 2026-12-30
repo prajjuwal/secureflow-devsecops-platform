@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: secureflow-worker
+  namespace: secureflow
+  labels:
+    app: secureflow-worker
+    app.kubernetes.io/part-of: secureflow
+    app.kubernetes.io/component: connector-worker
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: secureflow-worker
+  template:
+    metadata:
+      labels:
+        app: secureflow-worker
+        app.kubernetes.io/part-of: secureflow
+        app.kubernetes.io/component: connector-worker
+    spec:
+      terminationGracePeriodSeconds: 30
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: worker
+          image: registry.example.invalid/secureflow/worker:0.1.0 # Replace with a signed, pinned image.
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: secureflow-api-config
+            - secretRef:
+                name: secureflow-api-runtime # Create externally; never commit it.
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          volumeMounts:
+            - name: temporary-files
+              mountPath: /tmp
+      volumes:
+        - name: temporary-files
+          emptyDir: {}
