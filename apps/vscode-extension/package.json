@@ -1,0 +1,89 @@
+{
+  "name": "secureflow-vscode-extension",
+  "displayName": "SecureFlow DevSecOps",
+  "description": "SecureFlow read-only finding and remediation-proposal safety boundary.",
+  "version": "0.1.0",
+  "private": true,
+  "publisher": "secureflow",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onCommand:secureflow.showStatus",
+    "onCommand:secureflow.previewRemediationProposal",
+    "onCommand:secureflow.setEphemeralAccessToken",
+    "onCommand:secureflow.clearEphemeralAccessToken",
+    "onCommand:secureflow.refreshFindings",
+    "onCommand:secureflow.openFindingDetails"
+  ],
+  "main": "./out/src/extension.js",
+  "files": [
+    "out",
+    "README.md"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "secureflow.showStatus",
+        "title": "SecureFlow: Show Integration Status"
+      },
+      {
+        "command": "secureflow.previewRemediationProposal",
+        "title": "SecureFlow: Preview Remediation Proposal (Read-only)"
+      },
+      {
+        "command": "secureflow.setEphemeralAccessToken",
+        "title": "SecureFlow: Set Ephemeral Access Token"
+      },
+      {
+        "command": "secureflow.clearEphemeralAccessToken",
+        "title": "SecureFlow: Clear Ephemeral Access Token"
+      },
+      {
+        "command": "secureflow.refreshFindings",
+        "title": "SecureFlow: Refresh Repository Findings (Read-only)"
+      },
+      {
+        "command": "secureflow.openFindingDetails",
+        "title": "SecureFlow: View Finding Details (Read-only)"
+      }
+    ],
+    "configuration": {
+      "title": "SecureFlow",
+      "properties": {
+        "secureflow.apiBaseUrl": {
+          "type": "string",
+          "default": "",
+          "scope": "window",
+          "markdownDescription": "Optional HTTPS SecureFlow API base URL. HTTP is accepted only for loopback development. Do not put tokens, credentials, query parameters, or fragments in this setting. Read-only finding requests require an explicitly entered in-memory token."
+        },
+        "secureflow.repositoryId": {
+          "type": "string",
+          "default": "",
+          "scope": "window",
+          "markdownDescription": "The UUID of the SecureFlow repository that is authorized for this workspace. The backend independently authorizes it; this extension never infers or uploads a repository identity."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc --watch -p .",
+    "typecheck": "tsc --noEmit -p .",
+    "lint": "eslint \"{src,test}/**/*.ts\"",
+    "test": "pnpm run compile && node --test out/test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.18.0",
+    "@types/node": "^22.10.2",
+    "@types/vscode": "^1.90.0",
+    "eslint": "^9.18.0",
+    "globals": "^15.14.0",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.20.0"
+  }
+}
