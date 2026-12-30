@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "secureflow.fullname" . }}-config
+  labels:
+    {{- include "secureflow.labels" . | nindent 4 }}
+data:
+  ENVIRONMENT: "production"
+  AUTH_MODE: "oidc"
+  AUTO_CREATE_SCHEMA: "false"
+  CORS_ALLOWED_ORIGINS: {{ .Values.config.corsAllowedOrigins | quote }}
+  REQUEST_MAX_BYTES: {{ .Values.config.requestMaxBytes | quote }}
+  RATE_LIMIT_PER_MINUTE: {{ .Values.config.rateLimitPerMinute | quote }}
+  BROWSER_SESSION_ENABLED: "false"
+  LOCAL_BROWSER_TOKEN_EXCHANGE_ENABLED: "false"
