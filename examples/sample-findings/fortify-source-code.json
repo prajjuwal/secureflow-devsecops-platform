@@ -1,0 +1,21 @@
+{
+  "source_tool": "fortify",
+  "source_finding_id": "fortify-synthetic-1001",
+  "source_scan_id": "scan-synthetic-fortify-01",
+  "finding_type": "source_code",
+  "finding_category": "deserialization",
+  "title": "Unsafe deserialization reaches a dependency call",
+  "description": "Synthetic evidence: user-controlled request data reaches a deserialization helper. This is example data only, not a real Fortify response.",
+  "severity": "high",
+  "confidence": 0.82,
+  "cwe_ids": ["CWE-502"],
+  "package_name": "example-deserialization-lib",
+  "package_version": "1.4.0",
+  "file_path": "src/handlers/import.ts",
+  "start_line": 42,
+  "end_line": 48,
+  "facts": {
+    "confirmed": ["A source-code pattern is present in the synthetic repository."],
+    "assumptions": ["The affected route is deployed and externally reachable."]
+  }
+}

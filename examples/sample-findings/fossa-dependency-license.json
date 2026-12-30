@@ -1,0 +1,19 @@
+{
+  "source_tool": "fossa",
+  "source_finding_id": "fossa-synthetic-4001",
+  "source_scan_id": "scan-synthetic-fossa-01",
+  "finding_type": "open_source_dependency",
+  "finding_category": "vulnerable_dependency",
+  "title": "Dependency version has a known vulnerability",
+  "description": "Synthetic evidence: an application dependency manifest lists a vulnerable version. This is example data only, not a FOSSA response.",
+  "severity": "high",
+  "confidence": 0.88,
+  "cve_ids": ["CVE-2025-00001"],
+  "package_name": "example-deserialization-lib",
+  "package_version": "1.4.0",
+  "dependency_type": "direct",
+  "facts": {
+    "confirmed": ["The synthetic manifest lists version 1.4.0."],
+    "assumptions": ["The dependency is reachable in production."]
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "source_tool": "prisma_airs",
+  "source_finding_id": "prisma-airs-synthetic-3001",
+  "source_scan_id": "scan-synthetic-prisma-airs-01",
+  "finding_type": "ai_security",
+  "finding_category": "prompt_injection",
+  "title": "Untrusted document content can influence an AI workflow",
+  "description": "Synthetic evidence: an AI workflow is configured to process untrusted text. This is example data only, not a Prisma AIRS response.",
+  "severity": "medium",
+  "confidence": 0.68,
+  "owasp_categories": ["LLM01: Prompt Injection"],
+  "facts": {
+    "confirmed": ["The example workflow accepts untrusted document text."],
+    "assumptions": ["The workflow has access to sensitive tools or data."]
+  }
+}

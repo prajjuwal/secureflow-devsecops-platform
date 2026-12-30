@@ -1,0 +1,20 @@
+{
+  "source_tool": "prisma_cloud",
+  "source_finding_id": "prisma-cloud-synthetic-2001",
+  "source_scan_id": "scan-synthetic-prisma-cloud-01",
+  "finding_type": "container",
+  "finding_category": "vulnerable_dependency",
+  "title": "Vulnerable component is present in a deployed image",
+  "description": "Synthetic evidence: a container image inventory lists the vulnerable component. This is example data only, not a Prisma Cloud response.",
+  "severity": "high",
+  "confidence": 0.91,
+  "cve_ids": ["CVE-2025-00001"],
+  "package_name": "example-deserialization-lib",
+  "package_version": "1.4.0",
+  "container_image": "registry.example.invalid/payments-api:synthetic",
+  "image_digest": "sha256:synthetic",
+  "facts": {
+    "confirmed": ["The synthetic image inventory contains the component."],
+    "assumptions": ["The deployment is reachable from the internet."]
+  }
+}
