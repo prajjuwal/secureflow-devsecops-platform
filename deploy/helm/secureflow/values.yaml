@@ -1,0 +1,37 @@
+image:
+  repository: registry.example.invalid/secureflow/api
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+nameOverride: ""
+fullnameOverride: ""
+replicaCount: 2
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1
+service:
+  port: 80
+runtimeSecretName: secureflow-api-runtime
+config:
+  corsAllowedOrigins: '["https://security.example.invalid"]'
+  requestMaxBytes: "1048576"
+  rateLimitPerMinute: "120"
+resources:
+  requests: { cpu: 100m, memory: 256Mi }
+  limits: { cpu: "1", memory: 512Mi }
+worker:
+  # This worker claims durable connector-sync jobs and due retries. It has no
+  # outbox publisher or vendor-specific transport beyond registered adapters.
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: registry.example.invalid/secureflow/worker
+    tag: "0.1.0"
+    pullPolicy: IfNotPresent
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: "1", memory: 512Mi }
+networkPolicy:
+  # Enable only together with reviewed database, IdP, queue, DNS, and approved
+  # connector egress policies. An empty default-deny policy intentionally
+  # prevents all traffic and will make an unprepared deployment unavailable.
+  enabled: false
