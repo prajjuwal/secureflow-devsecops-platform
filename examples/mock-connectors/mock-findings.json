@@ -1,0 +1,13 @@
+[
+  {
+    "source_finding_id": "mock-001",
+    "source_scan_id": "mock-scan-001",
+    "finding_type": "open_source_dependency",
+    "finding_category": "vulnerable_dependency",
+    "title": "Synthetic vulnerable dependency",
+    "description": "Synthetic offline finding for connector contract tests.",
+    "severity": "high",
+    "confidence": 0.9,
+    "cve_ids": ["CVE-2025-00001"]
+  }
+]
