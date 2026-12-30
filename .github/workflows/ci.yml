@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e ".[dev,postgres]"
+      - run: python -m ruff check apps/api/src packages services tests scripts
+      - run: python -m ruff format --check apps/api/src packages services tests scripts
+      - run: python -m mypy apps/api/src packages/domain/src packages/security/src packages/risk-engine/src
+      - run: DATABASE_URL=sqlite:////tmp/secureflow-migration-check.db python -m alembic -c apps/api/alembic.ini upgrade head
+      - run: python -m pytest -q tests/unit tests/api tests/security tests/contract
+      - run: python -m bandit -c pyproject.toml -r apps/api/src packages services
+      - run: python -m pip_audit
+      - run: cyclonedx-py environment --output-file sbom.cdx.json
+      - run: python scripts/export_openapi.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backend-artifacts
+          path: |
+            sbom.cdx.json
+            docs/api/openapi.json
+
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # A lockfile cannot be generated in this network-restricted workspace.
+      # Commit one and change this back to --frozen-lockfile before production use.
+      - run: pnpm --dir apps/web install --no-frozen-lockfile
+      - run: pnpm --dir apps/web lint
+      - run: pnpm --dir apps/web typecheck
+      - run: pnpm --dir apps/web test -- --run
+      - run: pnpm --dir apps/web build
+
+  vscode-extension:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: pnpm --dir apps/vscode-extension install --no-frozen-lockfile
+      - run: pnpm --dir apps/vscode-extension lint
+      - run: pnpm --dir apps/vscode-extension typecheck
+      - run: pnpm --dir apps/vscode-extension test
+
+  deployment-starters:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - run: helm lint deploy/helm/secureflow
+      - run: helm template secureflow deploy/helm/secureflow > /tmp/secureflow-helm.yaml
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: trufflesecurity/trufflehog@v3.97.9
+        with:
+          path: ./
+          base: main
+          head: HEAD
