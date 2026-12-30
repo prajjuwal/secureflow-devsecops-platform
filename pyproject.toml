@@ -27,7 +27,7 @@ postgres = ["psycopg[binary]>=3.2,<4"]
 dev = [
   "bandit[toml]>=1.8,<2",
   "cyclonedx-bom>=5,<6",
-  "mypy>=1.13,<2",
+  "mypy>=1.13,<3",
   "pip-audit>=2.8,<3",
   "pytest>=8.3,<9",
   "pytest-cov>=6,<7",
